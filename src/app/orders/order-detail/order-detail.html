@@ -1,0 +1,61 @@
+<div class="page">
+  <a routerLink="/orders">&larr; Back to orders</a>
+
+  @if (loading()) {
+    <p>Loading…</p>
+  } @else if (order(); as o) {
+    <h1>Order {{ o.order_id }}</h1>
+
+    <div class="summary">
+      <div><strong>Status:</strong> <span class="badge" [class]="'status-' + o.status">{{ o.status }}</span></div>
+      <div><strong>SKU:</strong> {{ o.sku }}</div>
+      <div><strong>Qty:</strong> {{ o.qty }}</div>
+      <div><strong>Amount:</strong> {{ o.amount }}</div>
+      <div><strong>Created:</strong> {{ o.created_at }}</div>
+    </div>
+
+    <div class="actions">
+      @if (o.status === 'needs_attention') {
+        <button (click)="retry()">Retry failed undo</button>
+      }
+      @if (o.status === 'placed') {
+        <button (click)="markShipped()">Mark Shipped</button>
+      }
+      @if (actionMessage(); as msg) {
+        <span class="action-msg">{{ msg }}</span>
+      }
+    </div>
+
+    <h2>Step timeline</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Step</th>
+          <th>Action</th>
+          <th>Status</th>
+          <th>Attempts</th>
+          <th>Error</th>
+          <th>Started</th>
+          <th>Finished</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of o.steps; track s.step + s.action) {
+          <tr>
+            <td>{{ s.step }}</td>
+            <td>{{ s.action }}</td>
+            <td><span class="badge" [class]="'status-' + s.status">{{ s.status }}</span></td>
+            <td>{{ s.attempt }} / {{ s.max_attempts }}</td>
+            <td>{{ s.last_error || '—' }}</td>
+            <td>{{ s.started_at || '—' }}</td>
+            <td>{{ s.finished_at || '—' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7">No steps recorded yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Order not found.</p>
+  }
+</div>
